@@ -41,6 +41,18 @@
   .grp button:first-child { border-radius:7px 0 0 7px; margin-left:0; }
   .grp button:last-child { border-radius:0 7px 7px 0; }
   .lbl { color:var(--muted); font-size:12.5px; margin-right:2px; }
+  /* Mirrored for Hebrew: the inline margins and the joined button group's
+     outer corners are written for left-to-right. */
+  [dir=rtl] .bar [style*="margin-left"] { margin-left:0 !important; margin-right:14px; }
+  [dir=rtl] .lbl { margin-right:0; margin-left:2px; }
+  [dir=rtl] #bdmode { margin-right:6px; }
+  [dir=rtl] .grp button { margin-left:0; margin-right:-1px; }
+  [dir=rtl] .grp button:first-child { border-radius:0 7px 7px 0; margin-right:0; }
+  [dir=rtl] .grp button:last-child { border-radius:7px 0 0 7px; }
+  /* Plotly lays its SVG out for left-to-right: under an inherited rtl the
+     legend text anchors at its right end and runs back over its own symbol.
+     Hebrew labels are wrapped in an RTL isolate instead. */
+  #chart { direction:ltr; }
   .spacer { flex:1 }
   button, select { font:inherit; font-size:12.5px; color:var(--ink2);
     background:var(--surface); border:1px solid var(--border); border-radius:7px;
@@ -274,6 +286,7 @@ const STR = {
     shortMin: "מינימום", shortMid: "אמצע-טווח", shortMax: "מקסימום",
     src_nrt: "1 ק\"מ זמן אמת",
     src_rep: "5 ק\"מ מעובד מחדש",
+    tail1km: "1 ק\"מ, אחרי סוף רשומת 5 ק\"מ",
     fieldNoneTip: "אף ניתוח אינו מכסה את {0} עדיין",
     noData: "לא נמצאו נתונים — נדרשים data/sst_stations.csv ו-data/sst_rep_<תחנה>.csv",
   },
@@ -785,6 +798,24 @@ const chartSeries = () => onMooring() ? mooringFor(station).series()
   : onLand() ? bdView()
   : SERIES[`${chartStream()}|${station}`];
 
+// The 1 km days after the end of the 5 km series being drawn, as [date, value]
+// pairs. Empty unless the chart is on the archive at a sea station. The 1 km
+// series is fetched on first need and the chart redrawn when it lands.
+function repTail(repMap) {
+  if (chartStream() !== "rep" || onLand() || onMooring() || !repMap.size) return [];
+  const nrt = SERIES[`nrt|${station}`];
+  if (!nrt) {
+    const want = station;
+    loadSeries("nrt", want).then(() => {
+      if (station === want && chartStream() === "rep") draw();
+    });
+    return [];
+  }
+  let end = "";
+  for (const d of repMap.keys()) if (d > end) end = d;
+  return [...nrt].filter(([d]) => d > end).sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
+
 // ------------------------------------------------- live top-up (not stored)
 // The updater commits once a day, but the producer publishes around noon UTC,
 // so between those two moments the newest day exists at Copernicus and not
@@ -1106,23 +1137,40 @@ function draw() {
     }
   }
 
+  // The 5 km archive stops about a month back by design. Rather than leave that
+  // month empty, the days after it are shown from the 1 km record - as dots, not
+  // as a continuation of the line, so the two analyses stay visibly separate.
+  const tail = repTail(map);
+  if (tail.length) {
+    traces.push({
+      x: tail.map(([d]) => XDATES[doyOf(d)]), y: tail.map(([, v]) => v),
+      type: "scatter", mode: "markers", marker: {color: curColor, size: 5},
+      name: t("tail1km") ? `\u2067${t("tail1km")}\u2069`
+        : "1 km, after the 5 km record ends", showlegend: true,
+      hovertemplate: "1 km  %{y:.2f} °C<extra></extra>",
+    });
+  }
+
   // Mark the day the map is showing, so the two halves of the page point at the
   // same moment. On the newest day that is the end of the current year's line,
   // which is where the reference chart puts it; stepping back moves the marker
   // to that day, in that day's own year, however far into the crowd it falls.
   const pick = shownDate();
   const pickYear = +pick.slice(0, 4), pickDoy = doyOf(pick);
-  const pickVal = data[pickYear] ? data[pickYear][pickDoy] : null;
+  const pickVal = data[pickYear] && data[pickYear][pickDoy] !== null
+    ? data[pickYear][pickDoy]
+    : (tail.find(([d]) => d === pick) || [, null])[1];
   if (pickVal !== null && pickVal !== undefined) {
     // A day outside the current year sits among the background lines, where the
     // year's own colour would say nothing - ink reads against all of them.
-    const markColor = pickYear === current ? curColor : c.ink;
+    const markColor = pickYear >= current ? curColor : c.ink;
     traces.push({x: [XDATES[pickDoy]], y: [pickVal], type: "scatter",
       mode: "markers", marker: {color: markColor, size: 9,
         line: {color: c.surface, width: 2}},
       showlegend: false, hoverinfo: "skip"});
     annotations.push({x: XDATES[pickDoy], y: pickVal,
-      text: `<b>${pickYear === current ? "" : pickYear + "  "}`
+      text: `<b>${pickYear === current || pickYear === new Date().getUTCFullYear()
+        ? "" : pickYear + "  "}`
         + `${pickVal.toFixed(1)}°C</b>`,
       xanchor: "left", yanchor: "middle", xshift: 10, showarrow: false,
       // The label lands in the middle of the crowd rather than in clear air at
@@ -1226,6 +1274,9 @@ function draw() {
           : "")
       + `The two analyses are never mixed: this is one of them end to end, and the `
       + `field button swaps both the map and these lines. `
+      + (tail.length ? `The ${tail.length} dots after ${tail[0][0]} are the 1 km `
+          + `record, shown because the 5 km archive is published about a month `
+          + `behind; they are not part of the line. ` : "")
       + `Foundation SST: one value per day, with the day's solar warming removed.`
       + (showAir ? ` The black line is the ${bdCfg().label} air temperature at Bet `
           + `Dagan, 7 km inland, for ${prevYear || current} — one year, matching `
@@ -1681,7 +1732,8 @@ function syncSourceControls() {
   const field = activeSource(date), have = sourcesFor(date);
   const other = key === "rep" ? "nrt" : "rep";
   const btn = document.getElementById("source");
-  btn.textContent = src.label;
+  btn.textContent = t("src_" + key) ?? src.label;
+  btn.dir = "auto";
   btn.disabled = false;
   const mapNote = !have.rep && !have.nrt
     ? (t("fieldNoneTip", date) ?? `no analysis covers ${date} yet`)
