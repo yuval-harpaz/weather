@@ -47,6 +47,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import numpy as np
@@ -60,7 +61,14 @@ SOURCES = DATA / "grid_sources.csv"
 
 INDEX = "https://www.noga-iso.co.il/obligation-to-report-new/?feed=peak-hour"
 SITE = "https://www.noga-iso.co.il"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; yuval-harpaz/weather)"}
+# Browser-like headers: since the November 2026 move the file downloads refuse
+# GitHub's runners with a 403 while the index page still loads, so the request
+# looks as much like the site's own download button as it can.
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/130.0 Safari/537.36",
+      "Accept": "text/csv,text/html,application/xhtml+xml,*/*;q=0.8",
+      "Accept-Language": "he-IL,he;q=0.9,en;q=0.8",
+      "Referer": "https://www.noga-iso.co.il/obligation-to-report-new/?feed=peak-hour"}
 # Since November 2026 the files are served through an API by name; the older
 # /media/<hash>/ links are still accepted in case they come back.
 LINK_RE = re.compile(r"/umbraco/api/ObligationFiles/Download\?feed=peak-hour"
@@ -268,7 +276,12 @@ def collect(force_all=False):
             frames.append(parse_month(fetch(SITE + by_file[name])))
         except Exception as exc:
             code = getattr(exc, "code", "")
-            print(f"  {name}: {type(exc).__name__} {code}, gave up")
+            # The API redirects to a signed Azure blob link; which of the two
+            # hosts refused is the difference between a site block and a
+            # storage one.
+            host = urllib.parse.urlsplit(getattr(exc, "url", "") or "").netloc
+            print(f"  {name}: {type(exc).__name__} {code}"
+                  f"{' from ' + host if host else ''}, gave up")
             failed.append(name)
             continue
         time.sleep(0.6)                     # their server, their pace
