@@ -219,7 +219,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Ashdod_IL,CHL,my,0.2191,0.2044,0.1479,0.2216,0.8607
 2026-11-20,Ashdod_IL,CHL,my,0.2443,0.2635,0.1697,0.3132,0.995
 2026-11-22,Ashdod_IL,CHL,my,0.2169,0.1982,0.1326,0.2298,0.5323
-2026-11-23,Ashdod_IL,CHL,nrt,0.1849,0.1868,0.1437,0.2478,1
+2026-11-23,Ashdod_IL,CHL,my,0.1849,0.187,0.144,0.2492,0.995
 2026-11-24,Ashdod_IL,CHL,nrt,0.3001,0.3001,0.2213,0.3146,0.76
 2026-11-25,Ashdod_IL,CHL,nrt,0.3322,,,,0.445
 2026-11-26,Ashdod_IL,CHL,nrt,0.375,0.375,0.2249,0.3983,0.65
@@ -451,7 +451,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Ashkelon_IL,CHL,my,0.2431,0.1598,0.1517,0.2431,0.806
 2026-11-20,Ashkelon_IL,CHL,my,0.3703,0.3409,0.2266,0.4385,1
 2026-11-22,Ashkelon_IL,CHL,nrt,0.3556,,,,0.398
-2026-11-23,Ashkelon_IL,CHL,nrt,0.283,0.3077,0.2311,0.3991,0.9502
+2026-11-23,Ashkelon_IL,CHL,my,0.2833,0.3083,0.2314,0.399,0.9502
 2026-11-24,Ashkelon_IL,CHL,nrt,0.3888,0.2708,0.1792,0.3888,0.9104
 2026-11-25,Ashkelon_IL,CHL,nrt,0.507,,,,0.2637
 2026-11-26,Ashkelon_IL,CHL,nrt,0.5833,0.5356,0.3131,0.5833,0.9502
@@ -707,7 +707,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Bardawil_off,CHL,my,3.257,3.102,1.8,3.485,1
 2026-11-20,Bardawil_off,CHL,my,2.829,1.909,1.408,4.243,1
 2026-11-22,Bardawil_off,CHL,my,,1.567,1.006,2.378,0.6209
-2026-11-23,Bardawil_off,CHL,nrt,3.678,4.199,3.466,4.343,0.5
+2026-11-23,Bardawil_off,CHL,my,3.683,4.196,3.448,4.214,0.5
 2026-11-24,Bardawil_off,CHL,nrt,4.845,,,,0.4945
 2026-11-25,Bardawil_off,CHL,nrt,4.522,2.973,1.638,4.522,0.9341
 2026-11-27,Bardawil_off,CHL,nrt,3.607,3.646,2.561,4.061,1
@@ -1206,10 +1206,10 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-20,El_Arish_EG,CHL,my,1.235,0.863,0.7039,1.714,0.8657
 2026-11-21,El_Arish_EG,CHL,my,,1.107,0.6558,1.129,0.6965
 2026-11-22,El_Arish_EG,CHL,my,1.572,1.328,0.8556,1.913,0.806
-2026-11-23,El_Arish_EG,CHL,nrt,0.9289,1.232,0.9109,2.143,1
-2026-11-24,El_Arish_EG,CHL,nrt,0.8417,0.9368,0.8146,2.244,0.9851
-2026-11-27,El_Arish_EG,CHL,nrt,2.38,2.385,1.479,2.752,0.9851
-2026-11-29,El_Arish_EG,CHL,nrt,1.012,1.023,0.7611,1.83,0.8657
+2026-11-23,El_Arish_EG,CHL,my,0.9281,1.227,0.9115,2.141,1
+2026-11-24,El_Arish_EG,CHL,nrt,0.8417,0.9368,0.8146,2.244,1
+2026-11-27,El_Arish_EG,CHL,nrt,2.38,2.385,1.479,2.752,1
+2026-11-29,El_Arish_EG,CHL,nrt,1.012,1.023,0.7611,1.83,0.8788
 2026-01-03,Gaza_City,CHL,my,1.056,0.9717,0.6365,1.941,0.9254
 2026-01-04,Gaza_City,CHL,my,0.5483,0.5065,0.3218,0.7284,0.9254
 2026-01-05,Gaza_City,CHL,my,0.4439,0.2535,0.2478,0.5067,0.8458
@@ -1439,7 +1439,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Gaza_City,CHL,my,0.7113,0.7769,0.4781,1.052,0.8458
 2026-11-20,Gaza_City,CHL,my,0.7422,0.8049,0.4866,1.062,0.9254
 2026-11-22,Gaza_City,CHL,my,0.4797,,,,0.194
-2026-11-23,Gaza_City,CHL,nrt,0.4791,0.455,0.2888,0.618,0.9254
+2026-11-23,Gaza_City,CHL,my,0.4809,0.4554,0.2891,0.617,0.9254
 2026-11-24,Gaza_City,CHL,nrt,0.8839,0.6824,0.3898,0.8839,0.9254
 2026-11-25,Gaza_City,CHL,nrt,0.4497,,,,0.3085
 2026-11-26,Gaza_City,CHL,nrt,0.7237,0.6705,0.4279,0.9045,0.9254
@@ -1637,12 +1637,13 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Hadera_IL,CHL,my,0.1349,0.1548,0.1338,0.3837,0.9652
 2026-11-20,Hadera_IL,CHL,my,0.1292,0.1738,0.1558,0.2287,0.9652
 2026-11-21,Hadera_IL,CHL,my,0.1581,0.1748,0.1411,0.1813,0.6318
-2026-11-23,Hadera_IL,CHL,nrt,0.1455,0.1455,0.1129,0.1576,0.9312
+2026-11-23,Hadera_IL,CHL,my,0.1459,0.1459,0.1128,0.1575,0.8756
 2026-11-24,Hadera_IL,CHL,nrt,0.2048,0.1925,0.1567,0.2048,0.9735
 2026-11-25,Hadera_IL,CHL,nrt,0.1624,0.1552,0.1199,0.1704,0.9312
 2026-11-26,Hadera_IL,CHL,nrt,,0.1501,0.1379,0.2175,0.7672
 2026-11-27,Hadera_IL,CHL,nrt,0.1943,0.2006,0.1471,0.2416,0.9365
 2026-11-28,Hadera_IL,CHL,nrt,,0.1803,0.151,0.1983,0.582
+2026-11-30,Hadera_IL,CHL,nrt,0.2319,,,,0.2222
 2026-01-04,Open_sea_ref,CHL,my,0.08136,0.08136,0.08136,0.08136,1
 2026-01-05,Open_sea_ref,CHL,my,0.08023,0.08023,0.08023,0.08023,1
 2026-01-06,Open_sea_ref,CHL,my,-999,-999,-999,-999,1
@@ -2081,7 +2082,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Port_Said_EG,CHL,my,6.648,7.04,5.843,14.35,1
 2026-11-20,Port_Said_EG,CHL,my,6.343,6.453,5.286,14.41,0.7638
 2026-11-22,Port_Said_EG,CHL,my,6.141,3.832,2.561,6.141,0.8744
-2026-11-23,Port_Said_EG,CHL,nrt,8.365,9.508,5.691,11.41,0.7286
+2026-11-23,Port_Said_EG,CHL,my,8.365,9.526,5.687,11.48,0.7286
 2026-11-25,Port_Said_EG,CHL,nrt,18.41,,,,0.4774
 2026-11-27,Port_Said_EG,CHL,nrt,4.886,5.21,4.722,6.831,0.5276
 2026-11-29,Port_Said_EG,CHL,nrt,11.68,6.484,3.748,11.68,0.8543
@@ -2328,7 +2329,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-19,Rafah_Gaza,CHL,my,0.9602,1.059,0.737,2.089,0.965
 2026-11-20,Rafah_Gaza,CHL,my,1.498,1.163,0.6933,1.584,0.915
 2026-11-22,Rafah_Gaza,CHL,my,0.8072,,,,0.325
-2026-11-23,Rafah_Gaza,CHL,nrt,0.7165,0.8037,0.5524,1.432,0.9632
+2026-11-23,Rafah_Gaza,CHL,my,0.7188,0.8058,0.5535,1.435,0.915
 2026-11-24,Rafah_Gaza,CHL,nrt,1.094,0.9827,0.6426,1.482,0.9632
 2026-11-25,Rafah_Gaza,CHL,nrt,0.9091,,,,0.4158
 2026-11-26,Rafah_Gaza,CHL,nrt,1.47,1.504,0.883,1.817,0.8158
@@ -2552,7 +2553,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-20,Rosetta_mouth,CHL,my,3.664,2.544,2.01,16.18,1
 2026-11-21,Rosetta_mouth,CHL,my,3.253,,,,0.3702
 2026-11-22,Rosetta_mouth,CHL,my,3.871,2.668,1.284,4.34,1
-2026-11-23,Rosetta_mouth,CHL,nrt,3.947,3.359,1.883,6.65,1
+2026-11-23,Rosetta_mouth,CHL,my,3.938,3.355,1.879,6.629,1
 2026-11-24,Rosetta_mouth,CHL,nrt,4.887,4.887,3.111,6.018,0.5635
 2026-11-25,Rosetta_mouth,CHL,nrt,4.254,3.158,1.83,5.12,1
 2026-11-27,Rosetta_mouth,CHL,nrt,4.761,3.798,2.334,5.766,1
@@ -2750,6 +2751,6 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-20,Tel_Aviv_IL,CHL,my,0.2853,0.2706,0.1725,0.3625,0.93
 2026-11-21,Tel_Aviv_IL,CHL,my,0.3219,0.2346,0.1722,0.3219,0.865
 2026-11-22,Tel_Aviv_IL,CHL,nrt,0.3241,,,,0.2796
-2026-11-23,Tel_Aviv_IL,CHL,nrt,0.2524,0.2534,0.1872,0.2802,0.93
+2026-11-23,Tel_Aviv_IL,CHL,my,0.2522,0.2535,0.1871,0.2803,0.93
 2026-11-24,Tel_Aviv_IL,CHL,nrt,0.3288,0.285,0.2185,0.3288,0.865
 2026-11-27,Tel_Aviv_IL,CHL,nrt,,0.2804,0.2318,0.6207,0.87
