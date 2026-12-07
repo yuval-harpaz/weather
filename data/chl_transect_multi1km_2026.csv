@@ -713,6 +713,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-24,Bardawil_off,CHL,my,4.846,,,,0.4945
 2026-11-25,Bardawil_off,CHL,my,4.531,2.98,1.642,4.531,0.9341
 2026-11-27,Bardawil_off,CHL,my,3.603,3.64,2.557,4.056,1
+2026-11-28,Bardawil_off,CHL,my,4.358,,,,0.3132
 2026-11-29,Bardawil_off,CHL,nrt,3.938,3.212,2.288,3.938,1
 2026-12-03,Bardawil_off,CHL,nrt,7.209,4.435,3.451,7.209,0.8242
 2026-12-05,Bardawil_off,CHL,nrt,4.435,3.932,3.253,4.664,0.8791
@@ -966,6 +967,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-24,Damietta_mouth,CHL,my,2.765,2.167,1.007,2.765,0.9396
 2026-11-25,Damietta_mouth,CHL,my,3.673,2.81,1.575,3.886,0.989
 2026-11-27,Damietta_mouth,CHL,my,3.919,,,,0.3077
+2026-11-28,Damietta_mouth,CHL,my,4.275,,,,0.4341
 2026-11-29,Damietta_mouth,CHL,nrt,3.36,2.666,1.993,4.037,1
 2026-12-01,Damietta_mouth,CHL,nrt,3.537,2.632,1.5,4.642,1
 2026-12-03,Damietta_mouth,CHL,nrt,6.012,4.997,4.4,7.066,0.6154
@@ -1650,9 +1652,9 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-25,Hadera_IL,CHL,my,0.1621,0.1549,0.1197,0.1701,0.8756
 2026-11-26,Hadera_IL,CHL,my,,0.1507,0.1387,0.218,0.7214
 2026-11-27,Hadera_IL,CHL,my,0.193,0.1995,0.1459,0.24,0.8806
-2026-11-28,Hadera_IL,CHL,nrt,,0.1803,0.151,0.1983,0.6707
-2026-11-30,Hadera_IL,CHL,nrt,0.2319,,,,0.2561
-2026-12-01,Hadera_IL,CHL,nrt,0.287,0.287,0.2664,0.297,0.622
+2026-11-28,Hadera_IL,CHL,my,,0.1814,0.1514,0.1969,0.5473
+2026-11-30,Hadera_IL,CHL,nrt,0.2319,,,,0.3652
+2026-12-01,Hadera_IL,CHL,nrt,0.287,0.287,0.2664,0.297,0.887
 2026-01-04,Open_sea_ref,CHL,my,0.08136,0.08136,0.08136,0.08136,1
 2026-01-05,Open_sea_ref,CHL,my,0.08023,0.08023,0.08023,0.08023,1
 2026-01-06,Open_sea_ref,CHL,my,-999,-999,-999,-999,1
@@ -2096,6 +2098,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-23,Port_Said_EG,CHL,my,8.365,9.526,5.687,11.48,0.7286
 2026-11-25,Port_Said_EG,CHL,my,18.33,,,,0.4774
 2026-11-27,Port_Said_EG,CHL,my,4.879,5.196,4.712,6.833,0.5276
+2026-11-28,Port_Said_EG,CHL,my,,11.49,7.199,32.53,0.6482
 2026-11-29,Port_Said_EG,CHL,nrt,11.73,6.874,3.83,11.73,1
 2026-12-01,Port_Said_EG,CHL,nrt,,3.566,2.566,4.289,0.7299
 2026-01-01,Rafah_Gaza,CHL,my,1.375,,,,0.275
