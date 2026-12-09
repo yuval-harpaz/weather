@@ -1655,7 +1655,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-26,Hadera_IL,CHL,my,,0.1507,0.1387,0.218,0.7214
 2026-11-27,Hadera_IL,CHL,my,0.193,0.1995,0.1459,0.24,0.8806
 2026-11-28,Hadera_IL,CHL,my,,0.1814,0.1514,0.1969,0.5473
-2026-11-30,Hadera_IL,CHL,nrt,0.2319,,,,0.3652
+2026-11-30,Hadera_IL,CHL,my,0.2319,,,,0.209
 2026-12-01,Hadera_IL,CHL,nrt,0.287,0.287,0.2664,0.297,0.887
 2026-01-04,Open_sea_ref,CHL,my,0.08136,0.08136,0.08136,0.08136,1
 2026-01-05,Open_sea_ref,CHL,my,0.08023,0.08023,0.08023,0.08023,1
@@ -2578,8 +2578,9 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-11-25,Rosetta_mouth,CHL,my,4.239,3.148,1.823,5.101,1
 2026-11-27,Rosetta_mouth,CHL,my,4.756,3.797,2.333,5.77,1
 2026-11-29,Rosetta_mouth,CHL,my,3.385,,,,0.2486
-2026-12-01,Rosetta_mouth,CHL,nrt,6.934,6.934,2.478,7.879,0.728
-2026-12-03,Rosetta_mouth,CHL,nrt,6.464,,,,0.456
+2026-12-01,Rosetta_mouth,CHL,nrt,6.934,6.934,2.478,7.879,0.5353
+2026-12-03,Rosetta_mouth,CHL,nrt,6.464,,,,0.3353
+2026-12-08,Rosetta_mouth,CHL,nrt,,4.075,3.86,13.27,0.8
 2026-01-03,Tel_Aviv_IL,CHL,my,2.511,2.223,1.004,3.752,1
 2026-01-04,Tel_Aviv_IL,CHL,my,0.7007,0.6519,0.3577,0.7894,0.93
 2026-01-05,Tel_Aviv_IL,CHL,my,0.6606,0.5234,0.4517,1.014,1
