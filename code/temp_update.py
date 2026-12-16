@@ -40,13 +40,15 @@ def update_monitor(monitor_type):
         df_temp = pd.read_csv(opcsv)
         
         # Identify stations that should have this monitor and where active when last checked
-        latest_act = df_act['latest'].max()[:10]
-        active_stations = df_act[df_act['latest'] >= latest_act]['name'].tolist()
+        # date of the last full activity check = the most common 'latest' (the newest one would be a single
+        # station added later, e.g. a replacement, and would make every other station look inactive)
+        latest_act = df_act['latest'].dropna().astype(str).str[:10].mode().iloc[0]
+        active_stations = list(dict.fromkeys(df_act[df_act['latest'].astype(str).str[:10] >= latest_act]['name']))
         
         for i, sta in enumerate(active_stations):
             # Check if station supports this monitor
-            monitors_str = df_sta[df_sta['name'] == sta]['monitors'].values
-            if len(monitors_str) == 0 or f"'{monitor_type}'" not in monitors_str[0]:
+            monitors_str = ' '.join(df_sta[df_sta['name'] == sta]['monitors'].values)   # all ids of the name
+            if f"'{monitor_type}'" not in monitors_str:
                 continue
             
             # Find last non-NaN date for this station

@@ -52,8 +52,9 @@ class TestStations(unittest.TestCase):
             print(f'Rain files do not have unique stations: {rain_years[~passed]}')
         self.assertTrue(np.all(passed))
         n_stations = len(df_stations)
-        self.assertEqual(df_stations.shape[0], len(df_stations['name'].unique()))
-        self.assertEqual(df_active.shape[0], len(df_active['name'].unique()))
+        # a name may repeat only for a retired station and its replacement: at most one of them active
+        self.assertTrue((df_stations.groupby('name')['active'].sum() <= 1).all())
+        self.assertEqual(df_active.shape[0], len(df_active['stationId'].unique()))
 
     def n_stations(self):
         n_sta =  df_stations.shape[0]

@@ -24,14 +24,18 @@ else:
     df_sta = pd.read_csv('data/ims_stations.csv')
     df_act = pd.read_csv('data/ims_activity.csv')
     df_rain = pd.read_csv(opcsv)
-    latest = df_act['latest'].max()[:10]
+    # date of the last full activity check = the most common 'latest' (the newest one would be a single
+    # station added later, e.g. a replacement, and would make every other station look inactive)
+    latest = df_act['latest'].dropna().astype(str).str[:10].mode().iloc[0]
     not_in_act_list = [sta for sta in df_sta['stationId'].tolist() if sta not in df_act['stationId'].tolist()]
     if len(not_in_act_list) > 0:
         print(f'Warning: Stations {not_in_act_list} are not in activity list (may be discontinued). Skipping.')
-    still_active = df_act[df_act['latest'] >= latest]['stationId'].tolist()
+    still_active_ids = df_act[df_act['latest'].astype(str).str[:10] >= latest]['stationId'].tolist()
+    # one name can belong to two ids (a retired station and its replacement): update its column once
+    still_active = list(dict.fromkeys(df_sta['name'][df_sta['stationId'] == i].values[0]
+                                      for i in still_active_ids if i in df_sta['stationId'].values))
     for ista in range(len(still_active)):
-        idsta = still_active[ista]
-        sta = df_sta['name'][df_sta['stationId'] == idsta].values[0]
+        sta = still_active[ista]
         if sta in df_rain.columns:
             last = np.where(~df_rain[sta].isna())[0]
             if len(last) == 0:  # no rain yet, maybe no successful read yet
@@ -55,7 +59,7 @@ else:
                 istart = np.where(df_rain_new['datetime'] == df_rain['datetime'].iloc[-1])[0][0] + 1
                 for irow in range(istart, len(df_rain_new)):
                     df_rain.at[len(df_rain), 'datetime'] = df_rain_new.at[irow, 'datetime']
-            monitor = df_sta['monitors'][df_sta['name'].values == sta].values[0]
+            monitor = ' '.join(df_sta['monitors'][df_sta['name'].values == sta].values)
             if 'Rain' in monitor:
                 df_rain[sta] = np.nan  # maybe someplace in the desert, no rain so far
             if sta in df_rain_new.columns:

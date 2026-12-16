@@ -198,8 +198,10 @@ def process_rain_files():
 
     wet = monthly.groupby(level='Cycle').max() > 0          # gauge worked that winter
     activity = pd.read_csv('data/ims_activity.csv')
-    window = {r['name']: (str(r['earliest'])[:7], str(r['latest'])[:7])
-              for _, r in activity.iterrows()}
+    window = {}   # one window per name, spanning all its ids (a retired station and its replacement)
+    for _, r in activity.dropna(subset=['earliest', 'latest']).iterrows():
+        first, last = window.get(r['name'], ('9999', ''))
+        window[r['name']] = (min(first, str(r['earliest'])[:7]), max(last, str(r['latest'])[:7]))
 
     known = known_rain_issues()
     reporting = {}

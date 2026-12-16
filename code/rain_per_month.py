@@ -40,9 +40,8 @@ fix = {
 
 # Apply fixes to df_stations
 for station_name, region_name in fix.items():
-    idx = df_stations[df_stations['name'] == station_name].index
-    if not idx.empty:
-        df_stations.at[idx[0], 'regionId'] = regions[region_name]
+    # every id of that name (a retired station and its replacement share it)
+    df_stations.loc[df_stations['name'] == station_name, 'regionId'] = regions[region_name]
 
 # Output file
 output_file = 'data/regional_rain_per_month.csv'
@@ -70,10 +69,10 @@ region_stations = {
 
 # Coarse activity window, used only for years with no temperature file (before 1994)
 df_activity = pd.read_csv('data/ims_activity.csv')
-activity_window = {
-    base_name(r['name']): (str(r['earliest'])[:7], str(r['latest'])[:7])
-    for _, r in df_activity.iterrows()
-}
+activity_window = {}   # one window per base name, spanning all ids of it (retired + replacement, 10-min + 1-min)
+for _, r in df_activity.dropna(subset=['earliest', 'latest']).iterrows():
+    first, last = activity_window.get(base_name(r['name']), ('9999', ''))
+    activity_window[base_name(r['name'])] = (min(first, str(r['earliest'])[:7]), max(last, str(r['latest'])[:7]))
 
 _temp_cache = {}
 

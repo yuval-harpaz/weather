@@ -39,9 +39,8 @@ fix = {
 
 # Apply fixes to df_stations
 for station_name, region_name in fix.items():
-    idx = df_stations[df_stations['name'] == station_name].index
-    if not idx.empty:
-        df_stations.at[idx[0], 'regionId'] = regions[region_name]
+    # every id of that name (a retired station and its replacement share it)
+    df_stations.loc[df_stations['name'] == station_name, 'regionId'] = regions[region_name]
 
 def get_cycle_and_month(date, monitor_type):
     """Determine the cycle name and month for a given date and monitor type."""
@@ -86,7 +85,8 @@ def compute_monthly_medians(df, monitor_type):
             continue
 
         for region_name, rid in regions.items():
-            region_stations = df_stations[df_stations['regionId'] == rid]['name'].tolist()
+            # each name once: a retired station and its replacement share a name and one data column
+            region_stations = list(dict.fromkeys(df_stations[df_stations['regionId'] == rid]['name']))
             available_stations = [s for s in region_stations if s in stations]
             
             if available_stations:

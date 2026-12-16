@@ -1,6 +1,7 @@
 import os
 import pandas as pd
 import json
+import re
 import requests
 import sys
 import numpy as np
@@ -74,12 +75,20 @@ def update_stations(force=False):
         print('discontinued stations:')
         print(df_discontinued[['stationId', 'name']])
         raise Exception('discontinued stations found, please check!')
-    # makew sure station names are as before
+    # make sure station names are as before. IMS retires a station by adding the date to its name
+    # (ELAT -> ELAT_20261208) and gives the plain name to a new station id; accept that and save.
+    retired = []
     for ista in range(len(prev)):
         stationid = prev['stationId'].values[ista]
         name_prev = prev['name'].values[ista]
         name_new = df_sta['name'].values[df_sta['stationId'] == stationid][0]
         if name_prev != name_new:
+            if re.fullmatch(re.escape(name_prev) + r'_\d{8}', name_new):
+                # keep our name, so the data columns go on under it; the new station of that name
+                # continues them (see station_segments). Both ids and coordinates are kept.
+                print(f'station {stationid} {name_prev} retired by IMS (now {name_new}); keeping the name {name_prev}')
+                retired.append(stationid)
+                continue
             print(f'station name changed for id {stationid} from {name_prev} to {name_new}')
             raise Exception('station name changed, please check!')
         # make sure everything is as before
@@ -93,9 +102,12 @@ def update_stations(force=False):
     if not all(same_loc):
         raise Exception('columns order changed, cannot proceed to station tests!')
     
-    for station in prev['name']:
-        values_prev = prev[prev['name'] == station].values[0]
-        values_new = df_sta[df_sta['name'] == station].values[0]
+    for stationid in prev['stationId']:
+        if stationid in retired:
+            continue
+        station = prev['name'][prev['stationId'] == stationid].values[0]
+        values_prev = prev[prev['stationId'] == stationid].values[0]
+        values_new = df_sta[df_sta['stationId'] == stationid].values[0]
         for ival in range(len(values_prev)):
             if prev.columns[ival] == 'monitors' or prev.columns[ival] == 'StationTarget':
                 continue
@@ -108,10 +120,93 @@ def update_stations(force=False):
             if values_prev[ival] != values_new[ival]:
                 print(f'station {station} {prev.columns[ival]} changed from {values_prev[ival]} to {values_new[ival]}')
                 raise Exception('station values changed, please check!')
-    if len(df_new) > 0 or force:
+    for stationid in retired:
+        row = df_sta['stationId'] == stationid
+        for col in ('name', 'shortName'):
+            df_sta.loc[row, col] = prev.loc[prev['stationId'] == stationid, col].values[0]
+    if len(df_new) > 0 or len(retired) > 0 or force:
         df_sta.to_csv('data/ims_stations.csv', index=False)
+        globals()['df_sta'] = pd.read_csv('data/ims_stations.csv')
+    # a new station that took over the name of a retired one must be in the activity list:
+    # its start date is where the shared name switches to it
+    retired_names = set(prev['name'][prev['stationId'].isin(retired)])
+    act_ids = pd.read_csv('data/ims_activity.csv')['stationId'].values
+    successors = [sid for sid, nm in zip(df_new['stationId'], df_new['name'])
+                  if nm in retired_names and sid not in act_ids]
+    if successors:
+        print(f'adding stations {successors} (replacing retired ones of the same name) to the activity list')
+        update_activity(station_ids=successors)
 
 df_sta = pd.read_csv('data/ims_stations.csv')
+
+
+def unique_names(names):
+    """Station names in order, each once. One name can belong to several station ids (IMS retired the
+    old one and gave its name to a new one, e.g. ELAT 64 -> 508); their data shares one column."""
+    return list(dict.fromkeys(names))
+
+
+def activity_window(df_activity, name):
+    """(earliest, latest) over all station ids with this name, as ISO strings ('' if unknown)."""
+    rows = df_activity[df_activity['name'] == name]
+    first = rows['earliest'].dropna().astype(str)
+    last = rows['latest'].dropna().astype(str)
+    return (first.min() if len(first) else '', last.max() if len(last) else '')
+
+
+def station_segments(station, from_date, to_date=None):
+    """Which station id(s) to query for a station name between from_date and to_date ('YYYY-MM-DD';
+    to_date None = that one day). Returns [(stationId, monitors, start, end)]: start/end are IMS
+    datetimes ('YYYY-MM-DDTHH:MM...', None = open). When several ids share the name, each covers
+    from its first data (ims_activity.csv 'earliest') until the next one's first data."""
+    rows = df_sta[df_sta['name'] == station]
+    if len(rows) == 0:
+        raise KeyError(f'station {station} not in data/ims_stations.csv')
+    if len(rows) == 1:
+        return [(rows['stationId'].values[0], rows['monitors'].values[0], None, None)]
+    act = pd.read_csv('data/ims_activity.csv')
+    starts = {}
+    for sid in rows['stationId']:
+        e = act['earliest'][act['stationId'] == sid].values
+        if len(e) and isinstance(e[0], str) and e[0]:
+            starts[sid] = e[0]
+        else:
+            print(f'warning: station {sid} ({station}) has no earliest date in ims_activity.csv, not used')
+    order = sorted(starts, key=lambda sid: starts[sid])
+    if not order:
+        raise KeyError(f'no activity dates for station {station}')
+    stop = (datetime.strptime(to_date or from_date, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+    segs = []
+    for i, sid in enumerate(order):
+        start = None if i == 0 else starts[sid]
+        end = starts[order[i + 1]] if i + 1 < len(order) else None
+        if (start is None or start[:10] < stop) and (end is None or end[:10] >= from_date):
+            segs.append((sid, rows['monitors'][rows['stationId'] == sid].values[0], start, end))
+    return segs
+
+
+def query_segments(station, from_date, to_date, fetch):
+    """Run fetch(stationId, monitors, from_date, to_date) for each id that served this station name
+    in the date range, keep each id's readings inside its own period, and join them."""
+    segs = station_segments(station, from_date, to_date)
+    if len(segs) == 1 and segs[0][2] is None and segs[0][3] is None:
+        return fetch(segs[0][0], segs[0][1], from_date, to_date)
+    out = None
+    for sid, monitors, start, end in segs:
+        f, t = from_date, to_date
+        if to_date is not None:
+            if start is not None:
+                f = max(f, start[:10])
+            if end is not None:
+                t = min(t, (datetime.strptime(end[:10], '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d'))
+        data = fetch(sid, monitors, f, t)
+        if data is None:
+            continue
+        data = [d for d in data if (start is None or d['datetime'][:16] >= start[:16])
+                and (end is None or d['datetime'][:16] < end[:16])]
+        out = (out or []) + data
+    return out
+
 
 def update_regions(force=False):
     """
@@ -280,8 +375,11 @@ def query_rain(station='HAFEZ HAYYIM', from_date='2025-10-07', to_date='2025-10-
         list or None: List of dictionaries containing rain data from API, or None if station 
                      doesn't have the specified monitor or query fails.
     """
-    stationid = df_sta['stationId'].values[df_sta['name'] == station][0]
-    monitors = df_sta['monitors'].values[df_sta['name'] == station][0]
+    return query_segments(station, from_date, to_date,
+                          lambda sid, mons, f, t: _query_rain_id(sid, mons, f, t, monitor, station))
+
+
+def _query_rain_id(stationid, monitors, from_date, to_date, monitor, station):
     if not f"'{monitor}'" in monitors:
         print(f'station {station} has no {monitor} monitor')
         return None
@@ -383,7 +481,7 @@ def rain_1h(stations=None, from_date='2025-10-07', to_date='2025-10-10', save_cs
     if hours[-1] > now_str:
         hours = [h for h in hours if h <= now_str]
     if stations is None:
-        stations = df_sta['name'].values
+        stations = unique_names(df_sta['name'].values)
     # for station in stations:
     #     df_rain[station] = 0.0
     if os.path.exists(opcsv):
@@ -409,14 +507,13 @@ def rain_1h(stations=None, from_date='2025-10-07', to_date='2025-10-10', save_cs
             print(f'\r{msg:<80}', end='', flush=True)
             continue
         # check if station has Rain monitor
-        monitors = df_sta['monitors'].values[df_sta['name'] == station][0]
+        monitors = ' '.join(df_sta['monitors'].values[df_sta['name'] == station])
         if "'Rain'" not in monitors and "'Rain_1_min'" not in monitors:
             msg = f'skipping {station} no Rain monitor'
             print(f'\r{msg:<80}', end='', flush=True)
             continue
 
-        earliest = df_activity['earliest'].values[df_activity['name'] == station][0]
-        latest = df_activity['latest'].values[df_activity['name'] == station][0]
+        earliest, latest = activity_window(df_activity, station)
         if from_date < '2026':  # don't skip stations active in 2026
             if from_date > latest or to_date < earliest:
                 msg = f'skipping inactive {station}'
@@ -501,10 +598,12 @@ def query_temp(station='HAFEZ HAYYIM', from_date='2025-10-07', to_date='2025-10-
         list or None: List of dictionaries containing temperature data from API, or None if station 
                      doesn't have the specified monitor or query fails.
     """
-    stationid = df_sta['stationId'].values[df_sta['name'] == station][0]
-    monitors = df_sta['monitors'].values[df_sta['name'] == station][0]
+    return query_segments(station, from_date, to_date,
+                          lambda sid, mons, f, t: _query_temp_id(sid, mons, f, t, monitor))
+
+
+def _query_temp_id(stationid, monitors, from_date, to_date, monitor):
     if not f"'{monitor}'" in monitors:
-        # print(f'station {station} has no {monitor} monitor')
         return None
     imonitor = monitors.index(f"'{monitor}'")
     tmp = monitors[:imonitor]
@@ -580,7 +679,7 @@ def temp_1h(monitor='TDmin', stations=None, from_date='2025-01-01', to_date='202
     if hours[-1] > now_str:
         hours = [h for h in hours if h <= now_str]
     if stations is None:
-        stations = df_sta['name'].values
+        stations = unique_names(df_sta['name'].values)
     
     if os.path.exists(opcsv):
         df_temp = pd.read_csv(opcsv)
@@ -606,12 +705,11 @@ def temp_1h(monitor='TDmin', stations=None, from_date='2025-01-01', to_date='202
             continue
         
         # check if station has the temperature monitor
-        monitors_str = df_sta['monitors'].values[df_sta['name'] == station][0]
+        monitors_str = ' '.join(df_sta['monitors'].values[df_sta['name'] == station])
         if f"'{monitor}'" not in monitors_str:
             continue
         
-        earliest = df_activity['earliest'].values[df_activity['name'] == station][0]
-        latest = df_activity['latest'].values[df_activity['name'] == station][0]
+        earliest, latest = activity_window(df_activity, station)
         if from_date < '2026':
             if from_date > latest or to_date < earliest:
                 continue
@@ -669,8 +767,11 @@ def query_monitor(station, from_date, to_date, monitor):
     Outputs:
         list or None: List of data dicts from the API, or None on failure / missing monitor.
     """
-    stationid = df_sta['stationId'].values[df_sta['name'] == station][0]
-    monitors = df_sta['monitors'].values[df_sta['name'] == station][0]
+    return query_segments(station, from_date, to_date,
+                          lambda sid, mons, f, t: _query_monitor_id(sid, mons, f, t, monitor))
+
+
+def _query_monitor_id(stationid, monitors, from_date, to_date, monitor):
     if f"'{monitor}'" not in monitors:
         return None
     imonitor = monitors.index(f"'{monitor}'")
@@ -740,7 +841,7 @@ def monitor_1h(monitor='Grad', stations=None, from_date='2026-01-01', to_date='2
     if hours[-1] > now_str:
         hours = [h for h in hours if h <= now_str]
     if stations is None:
-        stations = df_sta['name'].values
+        stations = unique_names(df_sta['name'].values)
 
     if opcsv and os.path.exists(opcsv):
         df_out = pd.read_csv(opcsv)
@@ -763,12 +864,11 @@ def monitor_1h(monitor='Grad', stations=None, from_date='2026-01-01', to_date='2
             print(f'\r{msg:<80}', end='', flush=True)
             continue
 
-        monitors_str = df_sta['monitors'].values[df_sta['name'] == station][0]
+        monitors_str = ' '.join(df_sta['monitors'].values[df_sta['name'] == station])
         if f"'{monitor}'" not in monitors_str:
             continue
 
-        earliest = df_activity['earliest'].values[df_activity['name'] == station][0]
-        latest = df_activity['latest'].values[df_activity['name'] == station][0]
+        earliest, latest = activity_window(df_activity, station)
         if from_date < '2026':
             if from_date > latest or to_date < earliest:
                 continue
