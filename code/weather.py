@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import ast
 import json
 import re
 import requests
@@ -70,16 +71,22 @@ def update_stations(force=False):
     prev = pd.read_csv('data/ims_stations.csv')
     # look for new stations
     df_new = df_sta[~df_sta['stationId'].isin(prev['stationId'].values)]
+    # IMS sometimes drops a station from the list altogether (Dec 2026: NEWE YAAR 186 and 323,
+    # BEER SHEVA_20250506 59; the API then answers 204 for them). Their history is still in our
+    # data files under their names, so the rows are kept, marked inactive, rather than lost.
     df_discontinued = prev[~prev['stationId'].isin(df_sta['stationId'].values)]
-    if len(df_discontinued) > 0:
-        print('discontinued stations:')
-        print(df_discontinued[['stationId', 'name']])
-        raise Exception('discontinued stations found, please check!')
+    gone = set(df_discontinued['stationId'])
+    newly_gone = df_discontinued[df_discontinued['active'].astype(str) == 'True']
+    if len(newly_gone) > 0:
+        print('stations removed by IMS, kept as inactive:')
+        print(newly_gone[['stationId', 'name']])
     # make sure station names are as before. IMS retires a station by adding the date to its name
     # (ELAT -> ELAT_20261208) and gives the plain name to a new station id; accept that and save.
     retired = []
     for ista in range(len(prev)):
         stationid = prev['stationId'].values[ista]
+        if stationid in gone:
+            continue
         name_prev = prev['name'].values[ista]
         name_new = df_sta['name'].values[df_sta['stationId'] == stationid][0]
         if name_prev != name_new:
@@ -102,8 +109,9 @@ def update_stations(force=False):
     if not all(same_loc):
         raise Exception('columns order changed, cannot proceed to station tests!')
     
+    filled = False
     for stationid in prev['stationId']:
-        if stationid in retired:
+        if stationid in retired or stationid in gone:
             continue
         station = prev['name'][prev['stationId'] == stationid].values[0]
         values_prev = prev[prev['stationId'] == stationid].values[0]
@@ -112,6 +120,11 @@ def update_stations(force=False):
             if prev.columns[ival] == 'monitors' or prev.columns[ival] == 'StationTarget':
                 continue
             if str(values_prev[ival]) == 'nan' and values_new[ival].replace('None','') == '':
+                continue
+            if str(values_prev[ival]) == 'nan':
+                # a field IMS left empty and has now filled in (NAZARET_1m owner -> ims, Dec 2026)
+                print(f'station {station} {prev.columns[ival]} filled in: {values_new[ival]}')
+                filled = True
                 continue
             if type(values_new[ival]) == dict:
                 values_new[ival] = str(values_new[ival])
@@ -124,18 +137,74 @@ def update_stations(force=False):
         row = df_sta['stationId'] == stationid
         for col in ('name', 'shortName'):
             df_sta.loc[row, col] = prev.loc[prev['stationId'] == stationid, col].values[0]
-    if len(df_new) > 0 or len(retired) > 0 or force:
+    if len(df_new) > 0 or len(retired) > 0 or len(newly_gone) > 0 or filled or force:
+        kept = df_discontinued.assign(active=False)
+        df_sta = (pd.concat([df_sta, kept], ignore_index=True)
+                    .sort_values('stationId').reset_index(drop=True))
         df_sta.to_csv('data/ims_stations.csv', index=False)
         globals()['df_sta'] = pd.read_csv('data/ims_stations.csv')
-    # a new station that took over the name of a retired one must be in the activity list:
-    # its start date is where the shared name switches to it
-    retired_names = set(prev['name'][prev['stationId'].isin(retired)])
+    # A new id under a name we already have continues that name's data column: IMS replaced the
+    # station, usually moving it a little (ELAT 64 -> 508, HAIFA PORT 26 -> 510). The old id may
+    # have been renamed NAME_YYYYMMDD (kept under NAME above) or dropped from the list outright
+    # (kept as inactive above) - either way its row still carries the name. The new id must be in
+    # the activity list: its first data is where the shared name switches to it.
     act_ids = pd.read_csv('data/ims_activity.csv')['stationId'].values
     successors = [sid for sid, nm in zip(df_new['stationId'], df_new['name'])
-                  if nm in retired_names and sid not in act_ids]
+                  if nm in set(prev['name']) and sid not in act_ids]
+    for sid in successors:
+        report_move(prev, df_sta, sid)
     if successors:
         print(f'adding stations {successors} (replacing retired ones of the same name) to the activity list')
         update_activity(station_ids=successors)
+    # a successor added before it had any data (JERUSALEM GIVAT RAM 512, Dec 2026) has no start
+    # date, so station_segments ignores it and goes on querying the retired id: retry until it has
+    sta = pd.read_csv('data/ims_stations.csv')
+    shared = sta['name'][sta['name'].duplicated(keep=False)]
+    act = pd.read_csv('data/ims_activity.csv')
+    pending = [int(sid) for sid, nm, e in zip(act['stationId'], act['name'], act['earliest'])
+               if nm in set(shared) and not (isinstance(e, str) and e) and sid not in successors]
+    if pending:
+        print(f'stations {pending} replace retired ones but have no data yet; checking again')
+        update_activity(station_ids=pending)
+    for name in set(pd.read_csv('data/ims_stations.csv')['name'][
+            lambda n: n.isin(sta['name'][sta['stationId'].isin(list(successors) + pending)])]):
+        check_handover(name)
+
+
+def _coords(loc):
+    """(lat, lon) from the location field, a dict from the API or its str() from the csv."""
+    if isinstance(loc, str):
+        loc = ast.literal_eval(loc)
+    lat, lon = loc.get('latitude'), loc.get('longitude')
+    return (lat, lon) if lat is not None and lon is not None else None
+
+
+def report_move(prev, df_new_list, sid):
+    """Print how far a replacement station sits from the one(s) whose name it takes."""
+    new = df_new_list[df_new_list['stationId'] == sid].iloc[0]
+    here = _coords(new['location'])
+    for _, old in prev[prev['name'] == new['name']].iterrows():
+        there = _coords(old['location'])
+        if here is None or there is None:
+            dist = 'unknown distance'
+        else:
+            dy = (here[0] - there[0]) * 111.2
+            dx = (here[1] - there[1]) * 111.2 * np.cos(np.radians(here[0]))
+            dist = f'{np.hypot(dx, dy) * 1000:.0f} m away'
+        print(f"station {new['name']}: new id {sid} replaces {old['stationId']}, {dist}")
+
+
+def check_handover(name):
+    """Warn when the ids sharing a name overlap in time. station_segments switches to the newer id
+    at its first data, so readings the older id kept sending after that are not used."""
+    act = pd.read_csv('data/ims_activity.csv')
+    rows = act[(act['name'] == name) & act['earliest'].apply(lambda e: isinstance(e, str) and e != '')]
+    rows = rows.sort_values('earliest')
+    for (_, a), (_, b) in zip(rows.iloc[:-1].iterrows(), rows.iloc[1:].iterrows()):
+        if isinstance(a['latest'], str) and a['latest'] > b['earliest']:
+            print(f"warning: {name} ids {a['stationId']} and {b['stationId']} overlap from "
+                  f"{b['earliest'][:16]} to {a['latest'][:16]}; {a['stationId']}'s readings "
+                  f"after {b['earliest'][:16]} are not used")
 
 df_sta = pd.read_csv('data/ims_stations.csv')
 
