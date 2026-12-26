@@ -231,6 +231,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Ashdod_IL,CHL,nrt,0.2375,0.2311,0.1542,0.4247,1
 2026-12-21,Ashdod_IL,CHL,nrt,0.2273,0.2066,0.1558,0.2794,1
 2026-12-22,Ashdod_IL,CHL,nrt,0.3387,0.276,0.1786,0.3387,0.95
+2026-12-25,Ashdod_IL,CHL,nrt,0.1355,0.1334,0.1223,0.1497,0.865
 2026-01-03,Ashkelon_IL,CHL,my,1.415,1.415,0.7066,2.84,1
 2026-01-04,Ashkelon_IL,CHL,my,0.4517,0.4517,0.3364,0.6951,0.9502
 2026-01-05,Ashkelon_IL,CHL,my,0.7642,0.6883,0.436,0.8628,0.8806
@@ -473,6 +474,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Ashkelon_IL,CHL,nrt,0.4042,0.4042,0.2459,0.7632,0.9502
 2026-12-21,Ashkelon_IL,CHL,nrt,0.353,0.353,0.2452,0.7174,0.9502
 2026-12-22,Ashkelon_IL,CHL,nrt,0.1293,0.1293,0.1353,0.5265,1
+2026-12-25,Ashkelon_IL,CHL,nrt,0.08834,0.1015,0.1014,0.283,1
 2026-01-02,Bardawil_off,CHL,my,,3.323,2.333,3.525,0.6044
 2026-01-03,Bardawil_off,CHL,my,3.252,2.903,2.253,3.809,1
 2026-01-04,Bardawil_off,CHL,my,3.493,3.279,2.335,4.757,0.9341
@@ -1266,6 +1268,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,El_Arish_EG,CHL,nrt,1.802,1.802,0.7835,2.739,1
 2026-12-21,El_Arish_EG,CHL,nrt,0.8555,0.8511,0.5494,1.803,0.9394
 2026-12-22,El_Arish_EG,CHL,nrt,1.487,1.08,0.7227,2.14,0.9394
+2026-12-25,El_Arish_EG,CHL,nrt,0.4187,0.4187,0.315,0.7301,0.9394
 2026-01-03,Gaza_City,CHL,my,1.056,0.9717,0.6365,1.941,0.9254
 2026-01-04,Gaza_City,CHL,my,0.5483,0.5065,0.3218,0.7284,0.9254
 2026-01-05,Gaza_City,CHL,my,0.4439,0.2535,0.2478,0.5067,0.8458
@@ -1510,6 +1513,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Gaza_City,CHL,nrt,0.2577,0.2789,0.263,0.7303,1
 2026-12-21,Gaza_City,CHL,nrt,0.3451,0.29,0.2029,0.37,0.8458
 2026-12-22,Gaza_City,CHL,nrt,0.4491,0.4849,0.3203,0.8669,1
+2026-12-25,Gaza_City,CHL,nrt,0.2142,0.2106,0.1397,0.2438,0.9104
 2026-01-03,Hadera_IL,CHL,my,0.2221,0.2046,0.1497,0.2357,0.9403
 2026-01-04,Hadera_IL,CHL,my,0.3257,0.3706,0.2986,0.389,0.9403
 2026-01-05,Hadera_IL,CHL,my,0.3101,0.2985,0.2672,0.343,0.9403
@@ -1719,6 +1723,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-21,Hadera_IL,CHL,nrt,0.3433,0.3352,0.3148,0.6443,1
 2026-12-22,Hadera_IL,CHL,nrt,0.2221,0.2221,0.1844,0.2969,0.9652
 2026-12-24,Hadera_IL,CHL,nrt,0.2196,0.2092,0.1744,0.2196,0.7363
+2026-12-25,Hadera_IL,CHL,nrt,0.1188,0.1188,0.1056,0.1568,0.8756
 2026-01-04,Open_sea_ref,CHL,my,0.08136,0.08136,0.08136,0.08136,1
 2026-01-05,Open_sea_ref,CHL,my,0.08023,0.08023,0.08023,0.08023,1
 2026-01-07,Open_sea_ref,CHL,my,0.1228,0.1228,0.1228,0.1228,1
@@ -2434,6 +2439,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Rafah_Gaza,CHL,nrt,0.3581,0.3584,0.3009,0.7197,1
 2026-12-21,Rafah_Gaza,CHL,nrt,0.4056,0.3402,0.2733,0.5549,0.9632
 2026-12-22,Rafah_Gaza,CHL,nrt,0.2722,0.2878,0.2482,0.6738,1
+2026-12-25,Rafah_Gaza,CHL,nrt,0.3461,0.3184,0.2449,0.3889,0.9211
 2026-01-05,Rosetta_mouth,CHL,my,3.941,2.898,2.529,4.864,1
 2026-01-10,Rosetta_mouth,CHL,my,9.422,,,,0.1271
 2026-01-11,Rosetta_mouth,CHL,my,5.156,3.255,3.051,6.963,1
@@ -2875,3 +2881,4 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-21,Tel_Aviv_IL,CHL,nrt,0.1807,0.1612,0.1483,0.4343,1
 2026-12-22,Tel_Aviv_IL,CHL,nrt,0.1402,0.167,0.1067,0.2158,0.93
 2026-12-24,Tel_Aviv_IL,CHL,nrt,0.2437,,,,0.475
+2026-12-25,Tel_Aviv_IL,CHL,nrt,0.1086,0.1241,0.125,0.3865,0.935
