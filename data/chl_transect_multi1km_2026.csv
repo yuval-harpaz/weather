@@ -1437,6 +1437,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Tel_Aviv_IL,CHL,my,0.2928,0.2934,0.1989,0.547,1
 2026-12-21,Tel_Aviv_IL,CHL,my,0.1819,0.162,0.1492,0.4326,1
 2026-12-22,Tel_Aviv_IL,CHL,my,0.139,0.1655,0.1056,0.2142,0.93
+2026-12-24,Tel_Aviv_IL,CHL,my,0.2423,,,,0.475
 2026-01-03,Hadera_IL,CHL,my,0.2221,0.2046,0.1497,0.2357,0.9403
 2026-01-04,Hadera_IL,CHL,my,0.3257,0.3706,0.2986,0.389,0.9403
 2026-01-05,Hadera_IL,CHL,my,0.3101,0.2985,0.2672,0.343,0.9403
@@ -1643,6 +1644,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Hadera_IL,CHL,my,0.4372,0.4372,0.3766,0.9383,1
 2026-12-21,Hadera_IL,CHL,my,0.3453,0.3369,0.3169,0.6484,1
 2026-12-22,Hadera_IL,CHL,my,0.2204,0.2204,0.1833,0.2961,0.9652
+2026-12-24,Hadera_IL,CHL,my,0.2193,0.209,0.1741,0.2193,0.7363
 2026-01-05,Rosetta_mouth,CHL,my,3.941,2.898,2.529,4.864,1
 2026-01-10,Rosetta_mouth,CHL,my,9.422,,,,0.1271
 2026-01-11,Rosetta_mouth,CHL,my,5.156,3.255,3.051,6.963,1
@@ -2395,6 +2397,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-19,Port_Said_EG,CHL,my,11.38,12.4,7.381,18.11,0.7337
 2026-12-20,Port_Said_EG,CHL,my,4.277,4.288,3.437,5.824,0.9698
 2026-12-22,Port_Said_EG,CHL,my,4.268,4.268,3.371,6.901,1
+2026-12-24,Port_Said_EG,CHL,my,4.029,4.556,3.757,6.693,1
 2026-01-02,Bardawil_off,CHL,my,,3.323,2.333,3.525,0.6044
 2026-01-03,Bardawil_off,CHL,my,3.252,2.903,2.253,3.809,1
 2026-01-04,Bardawil_off,CHL,my,3.493,3.279,2.335,4.757,0.9341
@@ -2662,6 +2665,7 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Bardawil_off,CHL,my,2.995,2.951,1.573,3.589,1
 2026-12-21,Bardawil_off,CHL,my,3.405,3.405,1.552,4.166,0.8736
 2026-12-22,Bardawil_off,CHL,my,2.759,1.908,1.456,3.278,1
+2026-12-24,Bardawil_off,CHL,my,,2.649,1.578,3.108,0.5604
 2026-01-04,Open_sea_ref,CHL,my,0.08136,0.08136,0.08136,0.08136,1
 2026-01-05,Open_sea_ref,CHL,my,0.08023,0.08023,0.08023,0.08023,1
 2026-01-07,Open_sea_ref,CHL,my,0.1228,0.1228,0.1228,0.1228,1
@@ -2858,3 +2862,4 @@ date,site,variable,stream,at_station,transect_p80,transect_mean,transect_max,val
 2026-12-20,Open_sea_ref,CHL,my,0.09251,0.09251,0.09251,0.09251,1
 2026-12-21,Open_sea_ref,CHL,my,0.07985,0.07985,0.07985,0.07985,1
 2026-12-22,Open_sea_ref,CHL,my,0.08174,0.08174,0.08174,0.08174,1
+2026-12-24,Open_sea_ref,CHL,my,0.06869,0.06869,0.06869,0.06869,1
